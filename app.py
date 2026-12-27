@@ -302,6 +302,94 @@ st.markdown("""
         background: #F8C5AA !important;
     }
 
+    /* Small app title, top left */
+    .nav-title {
+        position: fixed;
+        top: 16px;
+        left: 20px;
+        z-index: 1000001;
+        font-family: 'Lexend', sans-serif;
+        font-size: 22px;
+        font-weight: 600;
+        line-height: 32px;
+        color: #A81200;
+    }
+
+    /* Icons sit to the right of the title */
+    .st-key-nav_home, .st-key-nav_setup {
+        position: fixed !important;
+        top: 10px !important;
+        width: 44px !important;
+    }
+    .st-key-nav_home { left: 190px !important; }
+    .st-key-nav_setup { left: 242px !important; }
+
+    /* Keep page content below the bar */
+    .block-container { padding-top: 4.5rem !important; }
+
+    /* ---------------------------------
+   SUBJECT SETUP PAGE
+    --------------------------------- */
+
+    /* Page title */
+    .setup-title {
+        color: #A81200 !important;
+        font-size: 34px;
+        font-weight: bold;
+        margin: 20px 0;
+    }
+
+    /* Panel headings */
+    .setup-heading {
+        color: #A81200;
+        font-size: 26px;
+        font-weight: bold;
+        margin-bottom: 8px;
+    }
+
+    /* Two cream panels */
+    .st-key-setup_panels > div[data-testid="stHorizontalBlock"]
+    > div[data-testid="stColumn"] {
+        background-color: #FCE8D0;
+        border-radius: 24px;
+        padding: 22px;
+        border: 1px solid #F4C9A6;
+    }
+
+    /* Subject selection buttons */
+    .st-key-setup_panels div.stButton > button {
+        font-size: 15px;
+        padding: 12px 8px;
+        border-radius: 12px;
+        background-color: white;
+        border: 1px solid #F4C9A6;
+        color: #3B2A22;
+    }
+
+    /* Selected subjects */
+    .st-key-setup_panels div.stButton > button:has(p):hover {
+        background-color: #F8C5AA;
+    }
+
+    /* Confidence rating rows */
+    .st-key-setup_panels div[data-testid="stRadio"] label {
+        background-color: transparent;
+        padding: 5px;
+        margin-bottom: 0;
+        font-size: 14px;
+    }
+
+    /* Save button */
+    .st-key-save_setup button {
+        background-color: #A81200 !important;
+        color: white !important;
+        border-color: #A81200 !important;
+    }
+
+    .st-key-save_setup button p {
+        color: white !important;
+    }
+
 
 </style>
 """, unsafe_allow_html=True)
@@ -325,6 +413,65 @@ if "show_timer" not in st.session_state:
 else:
     st.session_state.show_timer = st.session_state.show_timer
 
+
+# Selected A-level subjects
+if "selected_subjects" not in st.session_state:
+    st.session_state.selected_subjects = []
+
+# Currently displayed subject
+if "active_subject" not in st.session_state:
+    st.session_state.active_subject = None
+
+# Exam board selected for each subject
+if "subject_boards" not in st.session_state:
+    st.session_state.subject_boards = {}
+
+# Confidence ratings for individual topics
+if "confidence_ratings" not in st.session_state:
+    st.session_state.confidence_ratings = {}
+
+# ---------------------------------
+# SUBJECTS AND TOPICS
+# ---------------------------------
+
+subject_topics = {
+    "Geography": [
+        "Physical geography",
+        "Human geography",
+        "Geographical skills",
+        "Fieldwork"
+    ],
+    "Biology": [
+        "Biological molecules",
+        "Cells",
+        "Organisms and exchange",
+        "Genetics and variation"
+    ],
+    "Chemistry": [
+        "Physical chemistry",
+        "Inorganic chemistry",
+        "Organic chemistry"
+    ],
+    "Mathematics": [
+        "Pure mathematics",
+        "Statistics",
+        "Mechanics"
+    ],
+    "Psychology": [
+        "Social influence",
+        "Memory",
+        "Attachment",
+        "Research methods"
+    ],
+    "English Literature": [
+        "Drama",
+        "Poetry",
+        "Prose",
+        "Literary analysis"
+    ]
+}
+
+exam_boards = ["AQA", "Edexcel", "OCR"]
 
 # ---------------------------------
 # SAMPLE QUESTIONS
@@ -368,16 +515,17 @@ questions = [
 # ICON NAVIGATION
 # ---------------------------------
 
+st.markdown('<div class="nav-title">StudyInSeven</div>', unsafe_allow_html=True)
+
 with st.container(key="nav_bar"):
 
     if st.button("", icon=":material/home:", help="Home", key="nav_home"):
         st.session_state.page = "home"
         st.rerun()
 
-    # if st.button("", icon=":material/menu_book:", help="Revision",
-    #              key="nav_quiz"):
-    #     st.session_state.page = "quiz"
-    #     st.rerun()
+    if st.button("", icon=":material/tune:", help="Set up subjects", key="nav_setup"):
+        st.session_state.page = "setup"
+        st.rerun()
 
 
 # ---------------------------------
@@ -385,16 +533,6 @@ with st.container(key="nav_bar"):
 # ---------------------------------
 
 if st.session_state.page == "home":
-
-    st.title("📚 StudyInSeven")
-
-    st.write("Your personalised A-level revision assistant")
-
-    # Add spacing without a visible divider
-    st.markdown(
-        '<div style="height: 30px;"></div>',
-        unsafe_allow_html=True
-    )
 
     with st.container(key="home_panels"):
 
@@ -444,6 +582,222 @@ if st.session_state.page == "home":
             st.markdown(html, unsafe_allow_html=True)
 
 
+# ---------------------------------
+# SUBJECT SETUP PAGE
+# ---------------------------------
+
+elif st.session_state.page == "setup":
+
+    st.markdown(
+        '<h2 class="setup-title">Set up your revision</h2>',
+        unsafe_allow_html=True
+    )
+
+    with st.container(key="setup_panels"):
+
+        subject_col, confidence_col = st.columns(
+            [1, 1.7],
+            gap="large"
+        )
+
+        # ---------------------------------
+        # LEFT PANEL: SUBJECT SELECTION
+        # ---------------------------------
+
+        with subject_col:
+
+            st.markdown(
+                """
+<div class="setup-heading">1. Choose your subjects</div>
+<p>Select all the A-levels you study.</p>
+                """,
+                unsafe_allow_html=True
+            )
+
+            subjects = list(subject_topics.keys())
+
+            for i in range(0, len(subjects), 2):
+
+                cols = st.columns(2, gap="small")
+
+                for col, subject in zip(
+                    cols,
+                    subjects[i:i + 2]
+                ):
+
+                    with col:
+
+                        selected = (
+                            subject in st.session_state.selected_subjects
+                        )
+
+                        label = (
+                            f"✓ {subject}"
+                            if selected
+                            else f"＋ {subject}"
+                        )
+
+                        if st.button(
+                            label,
+                            key=f"select_{subject}",
+                            use_container_width=True
+                        ):
+
+                            if selected:
+                                st.session_state.selected_subjects.remove(
+                                    subject
+                                )
+                            else:
+                                st.session_state.selected_subjects.append(
+                                    subject
+                                )
+
+                            st.rerun()
+
+            st.write(
+                f"{len(st.session_state.selected_subjects)} "
+                "subjects selected"
+            )
+
+        # ---------------------------------
+        # RIGHT PANEL: CONFIDENCE RATINGS
+        # ---------------------------------
+
+        with confidence_col:
+
+            st.markdown(
+                """
+<div class="setup-heading">2. Rate your confidence</div>
+<p>How confident do you feel about each topic?</p>
+                """,
+                unsafe_allow_html=True
+            )
+
+            selected_subjects = st.session_state.selected_subjects
+
+            if not selected_subjects:
+
+                st.info(
+                    "Select a subject on the left to begin."
+                )
+
+            else:
+
+                if (
+                    st.session_state.active_subject
+                    not in selected_subjects
+                ):
+                    st.session_state.active_subject = (
+                        selected_subjects[0]
+                    )
+
+                # SUBJECT TABS AND EXAM BOARD
+                tab_col, board_col = st.columns(
+                    [2, 1],
+                    gap="small",
+                    vertical_alignment="bottom"
+                )
+
+                with tab_col:
+
+                    tabs = st.columns(
+                        len(selected_subjects),
+                        gap="small"
+                    )
+
+                    for tab, subject in zip(
+                        tabs,
+                        selected_subjects
+                    ):
+
+                        with tab:
+
+                            if st.button(
+                                subject,
+                                key=f"tab_{subject}",
+                                use_container_width=True
+                            ):
+
+                                st.session_state.active_subject = subject
+                                st.rerun()
+
+                active_subject = st.session_state.active_subject
+
+                with board_col:
+
+                    board = st.selectbox(
+                        "Exam board",
+                        exam_boards,
+                        key=f"board_{active_subject}"
+                    )
+
+                    st.session_state.subject_boards[
+                        active_subject
+                    ] = board
+
+                # TOPIC CONFIDENCE RATINGS
+                topics = subject_topics[active_subject]
+
+                st.write("")
+
+                for i, topic in enumerate(topics):
+
+                    with st.container(border=True):
+
+                        topic_col, rating_col = st.columns(
+                            [1, 1.5],
+                            vertical_alignment="center"
+                        )
+
+                        with topic_col:
+                            st.write(f"**{topic}**")
+
+                        with rating_col:
+
+                            rating = st.radio(
+                                f"Confidence for {topic}",
+                                [
+                                    "🔴 Red",
+                                    "🟠 Amber",
+                                    "🟢 Green"
+                                ],
+                                index=None,
+                                horizontal=True,
+                                key=(
+                                    f"rating_{active_subject}_"
+                                    f"{board}_{i}"
+                                ),
+                                label_visibility="collapsed"
+                            )
+
+                            if rating is not None:
+
+                                st.session_state.confidence_ratings[
+                                    (active_subject, board, topic)
+                                ] = rating
+
+                # PROGRESS
+                rated = sum(
+                    (active_subject, board, topic)
+                    in st.session_state.confidence_ratings
+                    for topic in topics
+                )
+
+                st.write(
+                    f"{rated} of {len(topics)} "
+                    f"{active_subject} topics rated"
+                )
+
+                # SAVE BUTTON
+                if st.button(
+                    "Save and continue",
+                    key="save_setup",
+                    use_container_width=True
+                ):
+
+                    st.session_state.page = "home"
+                    st.rerun()
+
 
 # ---------------------------------
 # QUIZ PAGE
@@ -451,7 +805,6 @@ if st.session_state.page == "home":
 
 elif st.session_state.page == "quiz":
 
-    st.title("📚 StudyInSeven")
     _, quiz_col, _ = st.columns([1, 3, 1])
 
     with quiz_col:
