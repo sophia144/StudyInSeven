@@ -116,8 +116,8 @@ st.markdown("""
 
     /* Circular START button */
     .st-key-start_button button {
-        width: 160px !important;
-        height: 160px !important;
+        width: 200px !important;
+        height: 200px !important;
         border-radius: 50% !important;
         margin: 15px auto !important;
 
@@ -198,7 +198,7 @@ st.markdown("""
         margin: 45px auto !important;
     }
 
-        /* Font and text colour */
+    /* Font and text colour */
     .stApp, .stApp p, .stApp label, .stApp button, .stApp h1, .stApp h2, .stApp h3 {
         font-family: 'Lexend', sans-serif;
     }
@@ -246,7 +246,7 @@ st.markdown("""
     div[data-testid="stRadio"] label:has(input:checked) { border-color: #A81200; }
 
     .calendar, .calendar-key, .section-title { font-family: 'Lexend', sans-serif; }
-    div.st-key-start_button button { margin: 75px auto !important; }
+    div.st-key-start_button button { margin: 50px auto !important; }
 
     /* Space below progress and timer */
     .quiz-status { margin-bottom: 24px; }
@@ -276,6 +276,32 @@ st.markdown("""
         transform: scale(1.12);
         box-shadow: 0 3px 8px rgba(168, 18, 0, 0.3);
     }
+
+    /* Icon navigation, top left */
+    .st-key-nav_bar {
+        position: fixed;
+        top: 10px;
+        left: 16px;
+        z-index: 1000000;
+        display: flex;
+        flex-direction: row !important;
+        width: auto !important;
+    }
+    .st-key-nav_bar .stElementContainer,
+    .st-key-nav_bar .stButton {
+        width: 44px !important;
+    }
+    .st-key-nav_bar button {
+        width: 44px !important;
+        height: 44px;
+        padding: 0 !important;
+        background: transparent !important;
+        border: none !important;
+    }
+    .st-key-nav_bar button:hover {
+        background: #F8C5AA !important;
+    }
+
 
 </style>
 """, unsafe_allow_html=True)
@@ -339,20 +365,19 @@ questions = [
 
 
 # ---------------------------------
-# SIDEBAR NAVIGATION
+# ICON NAVIGATION
 # ---------------------------------
 
-with st.sidebar:
+with st.container(key="nav_bar"):
 
-    st.title("📚 StudyInSeven")
-
-    if st.button("🏠 Home"):
+    if st.button("", icon=":material/home:", help="Home", key="nav_home"):
         st.session_state.page = "home"
         st.rerun()
 
-    if st.button("📖 Revision"):
-        st.session_state.page = "quiz"
-        st.rerun()
+    # if st.button("", icon=":material/menu_book:", help="Revision",
+    #              key="nav_quiz"):
+    #     st.session_state.page = "quiz"
+    #     st.rerun()
 
 
 # ---------------------------------
