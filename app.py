@@ -1,4 +1,6 @@
 import streamlit as st
+import calendar
+from datetime import date
 
 # ---------------------------------
 # PAGE CONFIGURATION
@@ -18,6 +20,7 @@ st.set_page_config(
 
 st.markdown("""
 <style>
+    @import url('https://fonts.googleapis.com/css2?family=Lexend:wght@400;600&display=swap');
 
     /* Main background */
     .stApp {
@@ -33,15 +36,15 @@ st.markdown("""
 
     /* Headings */
     h1, h2, h3 {
-        color: #D31700 !important;
+        color: #A81200 !important;
     }
 
     /* Buttons */
     div.stButton > button {
         width: 100%;
         background-color: #F8C5AA;
-        color: #D31700;
-        border: 2px solid #D31700;
+        color: #A81200;
+        border: 2px solid #A81200;
         border-radius: 12px;
         font-weight: bold;
         font-size: 18px;
@@ -50,48 +53,10 @@ st.markdown("""
 
     div.stButton > button:hover {
         background-color: #F4B18E;
-        color: #D31700;
-        border-color: #D31700;
+        color: #A81200;
+        border-color: #A81200;
     }
 
-    /* Calendar */
-    .calendar {
-        display: grid;
-        grid-template-columns: repeat(7, 1fr);
-        gap: 8px;
-        max-width: 420px;
-        margin: 10px auto;
-    }
-
-    .calendar-day {
-        width: min(4vw, 65px);
-        height: min(4vw, 65px);
-        border-radius: 50%;
-        border: 2px solid white;
-
-        display: flex;
-        justify-content: center;
-        align-items: center;
-
-        font-size: 14px;
-        color: #333;
-        background-color: white;
-    }
-
-    .calendar-completed {
-        background-color: #F8C5AA;
-        border-color: #F47E48;
-    }
-
-    .calendar-today {
-        border: 3px solid #222;
-        font-weight: bold;
-    }
-
-    .calendar-day:hover {
-        transform: scale(1.08);
-        transition: transform 0.2s ease;
-    }
 
     /* Quiz question */
     .question-box {
@@ -104,13 +69,13 @@ st.markdown("""
 
     .question-number {
         font-size: 18px;
-        color: #D31700;
+        color: #A81200;
         font-weight: bold;
     }
 
     .question-text {
         font-size: 28px;
-        color: #D31700;
+        color: #A81200;
         font-weight: bold;
         margin-top: 15px;
     }
@@ -127,14 +92,14 @@ st.markdown("""
 
     .timer-text {
         font-size: 45px;
-        color: #D31700;
+        color: #A81200;
         font-weight: bold;
     }
 
     /* Section titles */
     .section-title {
         text-align: center;
-        color: #D31700;
+        color: #A81200;
         font-size: 28px;
         font-weight: bold;
         margin-bottom: 5px;
@@ -158,7 +123,7 @@ st.markdown("""
 
         background-color: #F8C5AA !important;
         border: 3px solid #F47E48 !important;
-        color: #D31700 !important;
+        color: #A81200 !important;
 
         font-size: 28px !important;
         font-weight: bold !important;
@@ -172,7 +137,7 @@ st.markdown("""
 
     .st-key-start_button button:hover {
         background-color: #F4B18E !important;
-        border-color: #D31700 !important;
+        border-color: #A81200 !important;
     }
 
     .st-key-start_button button p {
@@ -233,16 +198,83 @@ st.markdown("""
         margin: 45px auto !important;
     }
 
-    /* Make both homepage panels the same height */
-    .st-key-home_panels div[data-testid="stHorizontalBlock"]
-    > div[data-testid="stColumn"] {
+        /* Font and text colour */
+    .stApp, .stApp p, .stApp label, .stApp button, .stApp h1, .stApp h2, .stApp h3 {
+        font-family: 'Lexend', sans-serif;
+    }
+    .stApp p { color: #3B2A22; }
+    .stApp button p { color: inherit; }
+    h2, h3 { color: #3B2A22 !important; }
+
+    /* Home panels */
+    .st-key-home_panels div[data-testid="stColumn"] {
         background-color: #FCE8D0;
         border-radius: 20px;
-        padding: 15px;
-        border: 1px solid #F4C9A6;
+        padding: 20px;
+    }
 
-        height: 400px;
+    /* Calendar */
+    .calendar {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 6px;
+        max-width: 380px;
+        margin: 10px auto;
+        text-align: center;
+        color: #3B2A22;
+    }
+    .calendar-day {
+        aspect-ratio: 1;
+        border-radius: 50%;
+        border: 2px solid white;
+        background: white;
+        display: flex;
+        justify-content: center;
+        align-items: center;
         box-sizing: border-box;
+    }
+    .calendar-completed { background: #F8C5AA; border-color: #F47E48; }
+    .calendar-today { border: 3px solid #3B2A22; font-weight: bold; }
+    .calendar-key { text-align: center; font-size: 14px; color: #3B2A22; }
+
+    /* Quiz */
+    .question-box { text-align: left; padding: 24px; }
+    .question-text { font-size: 24px; color: #3B2A22; margin-top: 0; }
+    .quiz-status { display: flex; justify-content: space-between; color: #3B2A22; }
+    div[data-testid="stRadio"] > div[role="radiogroup"] { width: 100%; }
+    div[data-testid="stRadio"] label { width: 100%; border: 2px solid transparent; }
+    div[data-testid="stRadio"] label:has(input:checked) { border-color: #A81200; }
+
+    .calendar, .calendar-key, .section-title { font-family: 'Lexend', sans-serif; }
+    div.st-key-start_button button { margin: 75px auto !important; }
+
+    /* Space below progress and timer */
+    .quiz-status { margin-bottom: 24px; }
+    .quiz-status, .question-text { font-family: 'Lexend', sans-serif; }
+    .question-box { margin-bottom: 12px; }
+
+    /* Full-width answers and buttons */
+    .stElementContainer:has(.stRadio), .stRadio,
+    .stRadio [role="radiogroup"], .stRadio [role="radiogroup"] > *,
+    .stRadio label,
+    .stElementContainer:has(.stButton), .stButton {
+        width: 100% !important;
+    }
+
+    /* Make Submit the main action */
+    .st-key-submit_button button {
+        background-color: #A81200 !important;
+        color: white !important;
+    }
+
+    /* Make AI Tutor quieter */
+    .st-key-tutor_button button { background: transparent; border-width: 1px; }
+
+    /* Calendar hover */
+    .calendar-day { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .calendar-day:hover {
+        transform: scale(1.12);
+        box-shadow: 0 3px 8px rgba(168, 18, 0, 0.3);
     }
 
 </style>
@@ -264,6 +296,8 @@ if "score" not in st.session_state:
 
 if "show_timer" not in st.session_state:
     st.session_state.show_timer = True
+else:
+    st.session_state.show_timer = st.session_state.show_timer
 
 
 # ---------------------------------
@@ -339,74 +373,51 @@ if st.session_state.page == "home":
 
     with st.container(key="home_panels"):
 
-        calendar_col, start_col = st.columns(
-            [1.5, 1],
-            gap="large"
-        )
+        start_col, calendar_col = st.columns([1.3, 1], gap="large")
 
-        # CALENDAR
-        with calendar_col:
-
-            st.markdown(
-                '<div class="section-title">JANUARY</div>',
-                unsafe_allow_html=True
-            )
-
-            calendar_html = '<div class="calendar">'
-
-            for day in range(1, 32):
-
-                css_class = "calendar-day"
-
-                if day in [
-                    4, 5, 6, 7, 8, 9, 10, 11,
-                    12, 13, 17, 18, 19, 20, 21, 23
-                ]:
-                    css_class += " calendar-completed"
-
-                if day == 24:
-                    css_class += " calendar-today"
-
-                calendar_html += (
-                    f'<div class="{css_class}">{day}</div>'
-                )
-
-            calendar_html += "</div>"
-
-            st.markdown(
-                calendar_html,
-                unsafe_allow_html=True
-            )
-
-    # START SECTION
         with start_col:
-
             st.markdown(
-                """
-        <div style="text-align: center;">
-            <h2 style="font-size: 32px; color: #D31700; margin: -10px 0 5px 0;">
-                Ready to revise?
-            </h2>
-            <h3 style="font-size: 24px; color: #D31700; margin: 0 0 5px 0;">
-                7 minutes a day
-            </h3>
-            <p style="font-size: 18px; margin: 0;">
-                Small sessions. Big progress.
-            </p>
-        </div>
-                """,
+                '<h2 style="text-align:center;">Seven minutes today?</h2>',
                 unsafe_allow_html=True
             )
-
-            if st.button(
-                "START\n07:00",
-                key="start_button",
-                type="primary"
-            ):
+            if st.button("Start\n07:00", key="start_button", type="primary"):
                 st.session_state.page = "quiz"
                 st.session_state.question_number = 0
                 st.session_state.score = 0
                 st.rerun()
+
+        with calendar_col:
+            today = date.today()
+            first_weekday, days_in_month = calendar.monthrange(
+                today.year, today.month
+            )
+            # Sample data until you save real sessions
+            completed = {date(2026, 12, d) for d in
+                         [4, 5, 6, 7, 8, 9, 10, 11,
+                          12, 13, 17, 18, 19, 20, 21, 23]}
+
+            st.markdown(
+                f'<div class="section-title">{today:%B %Y}</div>',
+                unsafe_allow_html=True
+            )
+
+            html = '<div class="calendar">'
+            for name in ["M", "T", "W", "T", "F", "S", "S"]:
+                html += f'<b>{name}</b>'
+            html += '<span></span>' * first_weekday
+
+            for day in range(1, days_in_month + 1):
+                current = date(today.year, today.month, day)
+                css_class = "calendar-day"
+                if current in completed:
+                    css_class += " calendar-completed"
+                if current == today:
+                    css_class += " calendar-today"
+                html += f'<div class="{css_class}">{day}</div>'
+
+            html += '</div>'
+            st.markdown(html, unsafe_allow_html=True)
+
 
 
 # ---------------------------------
@@ -416,116 +427,56 @@ if st.session_state.page == "home":
 elif st.session_state.page == "quiz":
 
     st.title("📚 StudyInSeven")
+    _, quiz_col, _ = st.columns([1, 3, 1])
 
-    st.divider()
-
-    quiz_col, side_col = st.columns(
-        [2, 1],
-        gap="large"
-    )
-
-    # MAIN QUIZ
     with quiz_col:
+        index = st.session_state.question_number
 
-        question_index = st.session_state.question_number
-
-        if question_index < len(questions):
-
-            question = questions[question_index]
+        if index < len(questions):
+            question = questions[index]
+            timer = "07:00" if st.session_state.show_timer else ""
 
             st.markdown(
-                f"""
-                <div class="question-box">
-                    <div class="question-number">
-                        QUESTION {question_index + 1}
-                    </div>
-
-                    <div class="question-text">
-                        {question["question"]}
-                    </div>
-                </div>
-                """,
+                f'<div class="quiz-status">'
+                f'<span>Question {index + 1} of {len(questions)}</span>'
+                f'<b>{timer}</b></div>',
                 unsafe_allow_html=True
             )
-
+            st.markdown(
+                f'<div class="question-box"><div class="question-text">'
+                f'{question["question"]}</div></div>',
+                unsafe_allow_html=True
+            )
             answer = st.radio(
                 "Select your answer:",
                 question["options"],
                 index=None,
-                key=f"answer_{question_index}",
+                key=f"answer_{index}",
                 label_visibility="collapsed"
             )
 
-            st.write("")
-
-            if st.button("SUBMIT ANSWER", type="primary"):
-
+            if st.button("Submit answer", type="primary", key="submit_button"):
                 if answer is None:
-
                     st.warning("Please select an answer.")
-
                 else:
-
                     if answer == question["answer"]:
                         st.session_state.score += 1
-
                     st.session_state.question_number += 1
-
                     st.rerun()
 
+            toggle_col, tutor_col = st.columns(2)
+
+            with toggle_col:
+                st.toggle("Show timer", key="show_timer")
+
+            with tutor_col:
+                if st.button("✨ AI Tutor", key="tutor_button"):
+                    st.info("The AI Tutor is coming in a later version.")
+
         else:
-
             st.success("Revision complete!")
-
-            st.metric(
-                "Your Score",
-                f"{st.session_state.score}/{len(questions)}"
-            )
-
-            if st.button("Return Home"):
-
+            st.metric("Your score",
+                      f"{st.session_state.score}/{len(questions)}")
+            if st.button("Return home"):
                 st.session_state.page = "home"
-
                 st.rerun()
-
-    # SIDE PANEL
-    with side_col:
-
-        st.markdown(
-            '<div class="section-title">Your Session</div>',
-            unsafe_allow_html=True
-        )
-
-        st.session_state.show_timer = st.toggle(
-            "Show Timer",
-            value=st.session_state.show_timer
-        )
-
-        if st.session_state.show_timer:
-
-            st.markdown(
-                """
-                <div class="timer-box">
-                    <div class="timer-text">07:00</div>
-                    <p>Time remaining</p>
-                </div>
-                """,
-                unsafe_allow_html=True
-            )
-
-        st.write("")
-
-        if st.button("✨ AI Tutor"):
-
-            st.info(
-                "The AI Tutor feature will be "
-                "added in a future development stage."
-            )
-
-        st.divider()
-
-        st.write(
-            f"**Questions completed:** "
-            f"{min(st.session_state.question_number, len(questions))}"
-            f"/{len(questions)}"
-        )
