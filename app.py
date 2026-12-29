@@ -1,6 +1,20 @@
 import streamlit as st
 import calendar
 from datetime import date
+from google import genai
+
+# ---------------------------------
+# GEMINI API CONFIGURATION
+# ---------------------------------
+
+client = genai.Client()
+
+interaction = client.interactions.create(
+    model="gemini-4-hydrogen",
+    input="Explain how AI works in a few words",
+)
+
+print(interaction.output_text)
 
 # ---------------------------------
 # PAGE CONFIGURATION
@@ -390,6 +404,39 @@ st.markdown("""
         color: white !important;
     }
 
+    .setup-heading { font-family: 'Lexend', sans-serif; }
+
+    /* Cream panels */
+    .st-key-subject_panel, .st-key-confidence_panel {
+        background: #FCE8D0;
+        border-radius: 24px;
+        padding: 22px;
+    }
+
+    /* Selected subjects and active tab */
+    .st-key-setup_panels div.stButton > button[data-testid="stBaseButton-primary"] {
+        background: #F8C5AA;
+        border: 2px solid #A81200;
+    }
+
+    /* White topic rows */
+    [class*="st-key-topic_"] { background: white; border-radius: 12px; }
+
+    /* Ratings in one line */
+    .st-key-confidence_panel .stRadio [role="radiogroup"] {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    .st-key-confidence_panel .stRadio [role="radiogroup"] > *,
+    .st-key-confidence_panel .stRadio label {
+        width: auto !important;
+    }
+    .st-key-confidence_panel .stRadio label {
+        border-radius: 20px;
+        padding: 5px 10px;
+    }
+
 
 </style>
 """, unsafe_allow_html=True)
@@ -555,9 +602,13 @@ if st.session_state.page == "home":
                 today.year, today.month
             )
             # Sample data until you save real sessions
-            completed = {date(2026, 12, d) for d in
+            dec_dates = {date(2026, 12, d) for d in
                          [4, 5, 6, 7, 8, 9, 10, 11,
                           12, 13, 17, 18, 19, 20, 21, 23]}
+            jan_dates = {date(2027, 1, d) for d in
+                        [4, 5, 6, 7, 8, 9, 10, 11,
+                        12, 13, 17, 18, 19, 20, 21, 23]}
+            completed = dec_dates | jan_dates
 
             st.markdown(
                 f'<div class="section-title">{today:%B %Y}</div>',
@@ -604,7 +655,7 @@ elif st.session_state.page == "setup":
         # LEFT PANEL: SUBJECT SELECTION
         # ---------------------------------
 
-        with subject_col:
+        with subject_col.container(key="subject_panel"):
 
             st.markdown(
                 """
@@ -631,15 +682,12 @@ elif st.session_state.page == "setup":
                             subject in st.session_state.selected_subjects
                         )
 
-                        label = (
-                            f"✓ {subject}"
-                            if selected
-                            else f"＋ {subject}"
-                        )
-
                         if st.button(
-                            label,
+                            subject,
                             key=f"select_{subject}",
+                            type="primary" if selected else "secondary",
+                            icon=(":material/check_box:" if selected
+                                  else ":material/check_box_outline_blank:"),
                             use_container_width=True
                         ):
 
@@ -653,7 +701,6 @@ elif st.session_state.page == "setup":
                                 )
 
                             st.rerun()
-
             st.write(
                 f"{len(st.session_state.selected_subjects)} "
                 "subjects selected"
@@ -663,7 +710,7 @@ elif st.session_state.page == "setup":
         # RIGHT PANEL: CONFIDENCE RATINGS
         # ---------------------------------
 
-        with confidence_col:
+        with confidence_col.container(key="confidence_panel"):
 
             st.markdown(
                 """
@@ -715,6 +762,9 @@ elif st.session_state.page == "setup":
                             if st.button(
                                 subject,
                                 key=f"tab_{subject}",
+                                type=("primary"
+                                      if subject == st.session_state.active_subject
+                                      else "secondary"),
                                 use_container_width=True
                             ):
 
@@ -742,7 +792,7 @@ elif st.session_state.page == "setup":
 
                 for i, topic in enumerate(topics):
 
-                    with st.container(border=True):
+                    with st.container(border=True, key=f"topic_{active_subject}_{i}"):
 
                         topic_col, rating_col = st.columns(
                             [1, 1.5],
@@ -789,7 +839,7 @@ elif st.session_state.page == "setup":
                 )
 
                 # SAVE BUTTON
-                if st.button(
+                if st.columns([1.6, 1])[1].button(
                     "Save and continue",
                     key="save_setup",
                     use_container_width=True
