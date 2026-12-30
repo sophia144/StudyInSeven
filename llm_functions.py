@@ -1,15 +1,21 @@
 from google import genai
+from google.genai import types
+import json
 import pymupdf
 
-client = genai.Client(api_key="GEMINI_API_KEY")
+client = genai.Client(api_key="API_KEY_HERE")
 
-def ingest_geography_specification():
+
+
+def ingest_specification(exam_board, subject):
 
     # converting the pdf to text
 
-    specification = pymupdf.open("edexcel_geography/specification.pdf")
+    specification = pymupdf.open(f"{exam_board}/{subject}/specification.pdf")
+    topics = open(f"{exam_board}/{subject}/topics.json", "w", encoding="utf-8")
     raw_text = ""
-    formatted_text = open("edexcel_geography/formatted_text.txt", "w", encoding="utf-8")
+
+    # temporarily limiting which pages are read for PoC 
 
     page_numbers = [14, 15, 16, 17, 18, 19, 20, 21]
 
@@ -17,36 +23,62 @@ def ingest_geography_specification():
             page = specification[page_number - 1]
             raw_text += "\n" + page.get_text()
 
-    # extracting information using Gemini
+    # extracting topic information using Gemini
 
     spec_prompt = f"""
-        Here is part of a geography specification
-        Please format it in a way suitable for use in an app, clearly differentiating topics and including only key information as to what knowledge is required by the student.
-        Do not exclude any key knowledge.
-        Please return your output as a string suitable for output in python.
+        You are processing an A-level subject specification
+        for use in an adaptive revision application.
+
+        Organise the following specification into structured JSON.
+
+        The structure should contain:
+        - Areas of study
+        - Topics within each area
+        - Topic numbers and titles
+        - Topic overviews
+        - Enquiry questions
+        - Key ideas and their specification codes
+        - Content describing the knowledge students must learn
+
+        Requirements:
+        1. Preserve all key knowledge from the original specification.
+        2. Do not invent additional information.
+        3. Preserve specification codes such as 1.1, 1.2 and 2A.1.
+        4. Clearly distinguish between topics and enquiry questions.
+        5. Preserve optional topics as separate options.
+        6. Return valid JSON only.
+        7. Do not include Markdown formatting or code fences.
+
+        Specification:
 
         {raw_text}
     """
 
     response = client.models.generate_content(
             model="gemini-3.5-flash-lite",
-            contents=spec_prompt
+            contents=spec_prompt,
+            config=types.GenerateContentConfig(response_mime_type="application/json")
     )
-        
-    formatted_text.writelines(response.text)
+
+    json.dump(
+        json.loads(response.text),
+        topics,
+        indent=4,
+        ensure_ascii=False
+    )
 
     specification.close()
-    formatted_text.close()
-
+    topics.close()
     
 
 
-ingest_geography_specification()
+ingest_specification('Edexcel', 'Geography')
 
 
 def generate_questions():
 
     # Read local files
+    
     with open("current_topics.txt", "r", encoding="utf-8") as f:
         topics = f.read()
     with open("geo_spec_txt.txt", "r", encoding="utf-8") as f:
