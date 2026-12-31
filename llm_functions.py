@@ -175,7 +175,7 @@ def generate_questions(exam_board, subject, topics_to_generate):
     """
 
     response = client.models.generate_content(
-        model="gemini-3.5-flash-lite",
+        model="gemini-3.6-flash",
         contents=question_prompt,
         config=types.GenerateContentConfig(response_mime_type="application/json")
     )

@@ -66,7 +66,7 @@ st.markdown("""
         padding: 35px;
         border-radius: 20px;
         text-align: center;
-        margin-bottom: 25px;
+        margin-bottom: 40px;
     }
 
     .question-number {
@@ -425,6 +425,40 @@ st.markdown("""
         padding: 5px 10px;
     }
 
+    /* Correct answer feedback */
+    div[data-testid="stAlert"]:has([data-testid="stIconSuccess"]) {
+        border-radius: 14px;
+    }
+
+    /* Incorrect answer feedback */
+    div[data-testid="stAlert"]:has([data-testid="stIconError"]) {
+        border-radius: 14px;
+    }
+
+    /* Correct selected answer */
+    .st-key-answer-correct
+    div[data-testid="stRadio"] label:has(input:checked) {
+        background-color: #D9F2D9 !important;
+        border: 2px solid #4CAF50 !important;
+        border-radius: 12px;
+    }
+
+    /* Incorrect selected answer */
+    .st-key-answer-incorrect
+    div[data-testid="stRadio"] label:has(input:checked) {
+        background-color: #FADBD8 !important;
+        border: 2px solid #E74C3C !important;
+        border-radius: 12px;
+    }
+
+    /* Keep unselected answers white */
+    .st-key-answer-correct
+    div[data-testid="stRadio"] label:not(:has(input:checked)),
+    .st-key-answer-incorrect
+    div[data-testid="stRadio"] label:not(:has(input:checked)) {
+        background-color: white !important;
+    }
+
 
 </style>
 """, unsafe_allow_html=True)
@@ -468,6 +502,16 @@ if "confidence_ratings" not in st.session_state:
 # Today's questions
 if "questions" not in st.session_state:
     st.session_state.questions = []
+
+# Quiz variables
+if "answer_submitted" not in st.session_state:
+    st.session_state.answer_submitted = False
+
+if "show_explanation" not in st.session_state:
+    st.session_state.show_explanation = False
+
+if "answer_correct" not in st.session_state:
+    st.session_state.answer_correct = None
 
 # ---------------------------------
 # SUBJECTS AND TOPICS
@@ -560,6 +604,8 @@ if st.session_state.page == "home":
                 st.session_state.page = "quiz"
                 st.session_state.question_number = 0
                 st.session_state.score = 0
+                st.session_state.answer_submitted = False
+                st.session_state.show_explanation = False
                 st.rerun()
 
         with calendar_col:
@@ -625,8 +671,8 @@ elif st.session_state.page == "setup":
 
             st.markdown(
                 """
-<div class="setup-heading">1. Choose your subjects</div>
-<p>Select all the A-levels you study.</p>
+                    <div class="setup-heading">1. Choose your subjects</div>
+                    <p>Select all the A-levels you study.</p>
                 """,
                 unsafe_allow_html=True
             )
@@ -680,8 +726,8 @@ elif st.session_state.page == "setup":
 
             st.markdown(
                 """
-<div class="setup-heading">2. Rate your confidence</div>
-<p>How confident do you feel about each topic?</p>
+                    <div class="setup-heading">2. Rate your confidence</div>
+                    <p>How confident do you feel about each topic?</p>
                 """,
                 unsafe_allow_html=True
             )
@@ -829,45 +875,109 @@ elif st.session_state.page == "quiz":
         index = st.session_state.question_number
 
         if index < len(questions):
+
             question = questions[index]
-            timer = "07:00" if st.session_state.show_timer else ""
 
             st.markdown(
-                f'<div class="quiz-status">'
-                f'<span>Question {index + 1} of {len(questions)}</span>'
-                f'<b>{timer}</b></div>',
+                f"""
+        <div class="question-box">
+            <div class="question-text">
+                {question["question"]}
+            </div>
+        </div>
+                """,
                 unsafe_allow_html=True
-            )
-            st.markdown(
-                f'<div class="question-box"><div class="question-text">'
-                f'{question["question"]}</div></div>',
-                unsafe_allow_html=True
-            )
-            answer = st.radio(
-                "Select your answer:",
-                question["options"],
-                index=None,
-                key=f"answer_{index}",
-                label_visibility="collapsed"
             )
 
-            if st.button("Submit answer", type="primary", key="submit_button"):
-                if answer is None:
-                    st.warning("Please select an answer.")
+            st.markdown(
+                '<div style="height: 20px;"></div>',
+                unsafe_allow_html=True
+            )
+
+            # Answer selection
+
+            if st.session_state.answer_submitted:
+                if st.session_state.answer_correct:
+                    feedback_class = "answer-correct"
                 else:
-                    if answer == question["answer"]:
-                        st.session_state.score += 1
+                    feedback_class = "answer-incorrect"
+            else:
+                feedback_class = ""
+
+            with st.container(key=feedback_class or "answer-default"):
+            
+                answer = st.radio(
+                    "Select your answer:",
+                    question["options"],
+                    index=None,
+                    key=f"answer_{index}",
+                    label_visibility="collapsed",
+                    disabled=st.session_state.answer_submitted
+                )
+
+            # BEFORE ANSWER SUBMISSION
+            if not st.session_state.answer_submitted:
+
+                if st.button("Submit answer", type="primary"):
+
+                    if answer is None:
+                        st.warning("Please select an answer.")
+
+                    else:
+                        st.session_state.answer_submitted = True
+
+                        if answer == question["answer"]:
+                            st.session_state.score += 1
+                            st.session_state.answer_correct = True
+                        else:
+                            st.session_state.answer_correct = False
+
+                        st.rerun()
+
+            # AFTER ANSWER SUBMISSION
+            else:
+
+                if answer == question["answer"]:
+
+                    st.success("Correct! Well done!")
+
+                else:
+
+                    st.info(
+                        f"Not quite! The correct answer is: "
+                        f"{question['answer']}"
+                    )
+
+                    st.markdown(
+                        '<div style="height: 10px;"></div>',
+                        unsafe_allow_html=True
+                    )
+
+                # AI TUTOR BUTTON
+                if st.button("✨ Explain this answer"):
+
+                    st.session_state.show_explanation = (
+                        not st.session_state.show_explanation
+                    )
+
+                if st.session_state.show_explanation:
+
+                    st.info(
+                        question.get(
+                            "explanation",
+                            "No explanation available."
+                        )
+                    )
+
+                # NEXT QUESTION
+                if st.button("Next question", type="primary"):
+
                     st.session_state.question_number += 1
+                    st.session_state.answer_submitted = False
+                    st.session_state.show_explanation = False
+                    st.session_state.answer_correct = None
+
                     st.rerun()
-
-            toggle_col, tutor_col = st.columns(2)
-
-            with toggle_col:
-                st.toggle("Show timer", key="show_timer")
-
-            with tutor_col:
-                if st.button("✨ AI Tutor", key="tutor_button"):
-                    st.info("The AI Tutor is coming in a later version.")
 
         else:
             st.success("Revision complete!")
