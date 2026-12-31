@@ -2,6 +2,7 @@ import streamlit as st
 import calendar
 from datetime import date
 from google import genai
+from llm_functions import generate_questions
 
 # ---------------------------------
 # GEMINI API CONFIGURATION
@@ -477,6 +478,10 @@ if "subject_boards" not in st.session_state:
 if "confidence_ratings" not in st.session_state:
     st.session_state.confidence_ratings = {}
 
+# Today's questions
+if "questions" not in st.session_state:
+    st.session_state.questions = []
+
 # ---------------------------------
 # SUBJECTS AND TOPICS
 # ---------------------------------
@@ -590,7 +595,17 @@ if st.session_state.page == "home":
                 '<h2 style="text-align:center;">Seven minutes today?</h2>',
                 unsafe_allow_html=True
             )
+
             if st.button("Start\n07:00", key="start_button", type="primary"):
+
+                with st.spinner("Preparing your revision questions..."):
+
+                    questions = generate_questions(
+                        subject="Geography",
+                        exam_board="Edexcel",
+                        topics_to_generate=["1.3", "1.8"]
+                    )
+
                 st.session_state.page = "quiz"
                 st.session_state.question_number = 0
                 st.session_state.score = 0
@@ -854,6 +869,8 @@ elif st.session_state.page == "setup":
 # ---------------------------------
 
 elif st.session_state.page == "quiz":
+
+    questions = st.session_state.questions
 
     _, quiz_col, _ = st.columns([1, 3, 1])
 

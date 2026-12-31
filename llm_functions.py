@@ -3,7 +3,7 @@ from google.genai import types
 import json
 import pymupdf
 
-client = genai.Client(api_key="API-KEY-HERE")
+client = genai.Client(api_key="")
 
 # stand-in list for topics to revise today 
 # list_structure = [Key Idea number, Key Idea number]
@@ -184,5 +184,22 @@ def generate_questions(exam_board, subject, topics_to_generate):
     )
 
     questions = json.loads(response.text)
+
+    # Validation
+    if not isinstance(questions, list):
+        raise ValueError("Gemini did not return a list.")
+
+    for question in questions:
+        required_fields = ["question","options","answer","explanation"]
+
+        for field in required_fields:
+            if field not in question:
+                raise ValueError(f"Missing field: {field}")
+
+        if len(question["options"]) != 3:
+            raise ValueError("Question must have 3 options.")
+
+        if question["answer"] not in question["options"]:
+            raise ValueError("Correct answer not found in options.")
 
     return questions
