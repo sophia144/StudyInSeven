@@ -2,7 +2,8 @@ import streamlit as st
 import calendar
 from datetime import date
 from google import genai
-from llm_functions import generate_questions
+from llm_functions import generate_questions, get_specification_topics
+from adaptive_learning import select_revision_topics, get_revision_recommendation, update_topic_progress
 
 # ---------------------------------
 # PAGE CONFIGURATION
@@ -477,6 +478,9 @@ if "question_number" not in st.session_state:
 if "score" not in st.session_state:
     st.session_state.score = 0
 
+if "topic_progress" not in st.session_state:
+    st.session_state.topic_progress = {}
+
 if "show_timer" not in st.session_state:
     st.session_state.show_timer = True
 else:
@@ -512,6 +516,9 @@ if "show_explanation" not in st.session_state:
 
 if "answer_correct" not in st.session_state:
     st.session_state.answer_correct = None
+
+if "selected_revision_topics" not in st.session_state:
+    st.session_state.selected_revision_topics = []
 
 # ---------------------------------
 # SUBJECTS AND TOPICS
@@ -590,6 +597,17 @@ if st.session_state.page == "home":
             )
 
             if st.button("Start\n07:00", key="start_button", type="primary"):
+                
+                # Get the student's Edexcel Geography ratings
+                geography_ratings = {}
+                for (subject, board, code), rating in (st.session_state.confidence_ratings.items()):
+                    if subject == "Geography" and board == "Edexcel":
+                        geography_ratings[code] = rating
+                # Select the three lowest-confidence topics
+                topics_to_revise = select_revision_topics(geography_ratings,st.session_state.topic_progress,number_of_topics=3)
+                st.session_state.selected_revision_topics = topics_to_revise
+
+
 
                 with st.spinner("Preparing your revision questions..."):
 
@@ -597,7 +615,7 @@ if st.session_state.page == "home":
                     questions = generate_questions(
                         subject="Geography",
                         exam_board="Edexcel",
-                        topics_to_generate=["1.3", "1.8"]
+                        topics_to_generate=topics_to_revise
                     )
 
                 st.session_state.questions = questions
@@ -613,7 +631,7 @@ if st.session_state.page == "home":
             first_weekday, days_in_month = calendar.monthrange(
                 today.year, today.month
             )
-            # Sample data until you save real sessions
+            # Example study data
             dec_dates = {date(2026, 12, d) for d in
                          [4, 5, 6, 7, 8, 9, 10, 11,
                           12, 13, 17, 18, 19, 20, 21, 23]}
@@ -798,13 +816,16 @@ elif st.session_state.page == "setup":
                     ] = board
 
                 # TOPIC CONFIDENCE RATINGS
-                topics = subject_topics[active_subject]
+                if active_subject == "Geography" and board == "Edexcel":
+                    topics = get_specification_topics("Edexcel", "Geography")
+                else:
+                    topics = {}
 
                 st.write("")
 
-                for i, topic in enumerate(topics):
+                for code, title in topics.items():
 
-                    with st.container(border=True, key=f"topic_{active_subject}_{i}"):
+                    with st.container(border=True):
 
                         topic_col, rating_col = st.columns(
                             [1, 1.5],
@@ -812,30 +833,24 @@ elif st.session_state.page == "setup":
                         )
 
                         with topic_col:
-                            st.write(f"**{topic}**")
+
+                            st.write(f"**{code}: {title}**")
 
                         with rating_col:
 
                             rating = st.radio(
-                                f"Confidence for {topic}",
-                                [
-                                    "🔴 Red",
-                                    "🟠 Amber",
-                                    "🟢 Green"
-                                ],
+                                f"Confidence for {code}",
+                                ["Red", "Amber", "Green"],
                                 index=None,
                                 horizontal=True,
-                                key=(
-                                    f"rating_{active_subject}_"
-                                    f"{board}_{i}"
-                                ),
+                                key=f"rating_{active_subject}_{board}_{code}",
                                 label_visibility="collapsed"
                             )
 
                             if rating is not None:
 
                                 st.session_state.confidence_ratings[
-                                    (active_subject, board, topic)
+                                    (active_subject, board, code)
                                 ] = rating
 
                 # PROGRESS
@@ -932,6 +947,11 @@ elif st.session_state.page == "quiz":
                         else:
                             st.session_state.answer_correct = False
 
+                        # Update topic progress based on the answer
+                        topic_code = question["key_idea_code"]
+
+                        st.session_state.topic_progress = update_topic_progress(st.session_state.topic_progress, topic_code, st.session_state.answer_correct)
+
                         st.rerun()
 
             # AFTER ANSWER SUBMISSION
@@ -981,8 +1001,73 @@ elif st.session_state.page == "quiz":
 
         else:
             st.success("Revision complete!")
-            st.metric("Your score",
-                      f"{st.session_state.score}/{len(questions)}")
+
+            st.markdown(
+                f"""
+            <div style="
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                margin: 30px 0 50px 0;
+            ">
+                <p style="font-size: 24px; margin: 0; text-align: center;">
+                    Your score
+                </p>
+                <div style="
+                    font-size: 80px;
+                    font-weight: bold;
+                    color: #F47E48 !important;
+                    line-height: 1.2;
+                    text-align: center;
+                    margin-top: 10px;
+                ">
+                    {st.session_state.score}/{len(questions)}
+                </div>
+            </div>
+                """,
+                unsafe_allow_html=True
+            )
+
+            st.subheader("Your revision recommendations")
+
+            today = date.today().isoformat()
+
+            # Only topics revised today
+            todays_topics = {
+                code: progress
+                for code, progress in st.session_state.topic_progress.items()
+                if progress["last_revised"] == today
+            }
+
+            if not todays_topics:
+                st.info("No topics revised today.")
+
+            else:
+                for code, progress in todays_topics.items():
+
+                    with st.container(border=True):
+
+                        col1, col2 = st.columns([2, 1])
+
+                        with col1:
+                            st.markdown(f"### Topic {code}")
+                            st.write(
+                                f"Next revision: "
+                                f"**{progress['next_revision']}**"
+                            )
+
+                        with col2:
+                            st.metric(
+                                "Success rate",
+                                f"{progress['success_rate']:.0f}%"
+                            )
+
+                            st.progress(
+                                progress["success_rate"] / 100
+                            )
+
             if st.button("Return home"):
                 st.session_state.page = "home"
                 st.rerun()

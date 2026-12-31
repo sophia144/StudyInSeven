@@ -14,6 +14,7 @@
                             {
                                 "key_idea_code": "1.1",
                                 "title": "The global distribution of tectonic hazards can be explained by plate boundary and other tectonic processes.",
+                                "shortened_title": "Global distribution of hazards",
                                 "content": [
                                     "The global distribution and causes of earthquakes, volcanic eruptions and tsunamis. (1)",
                                     "The distribution of plate boundaries resulting from divergent, convergent and conservative plate movements (oceanic, continental and combined situations).",
@@ -23,6 +24,7 @@
                             {
                                 "key_idea_code": "1.2",
                                 "title": "There are theoretical frameworks that attempt to explain plate movements.",
+                                "shortened_title": "Theoretical frameworks",
                                 "content": [
                                     "The theory of plate tectonics and its key elements (the earth’s internal structure, convection, subduction, ridge push, slab pull, sea floor spreading and palaeomagnetism).",
                                     "The operation of these processes at different plate margins (destructive, constructive, collision and transform). (2)",
@@ -32,6 +34,7 @@
                             {
                                 "key_idea_code": "1.3",
                                 "title": "Physical processes explain the causes of tectonic hazards.",
+                                "shortened_title": "Physical processes of hazards",
                                 "content": [
                                     "Earthquake waves (P, S and L waves) cause crustal fracturing, ground shaking and secondary hazards (liquefaction and landslides).",
                                     "Volcanoes cause lava flows, pyroclastic flows, ash falls, gas eruptions, and secondary hazards (lahars, jökulhlaups).",
@@ -47,6 +50,7 @@
                             {
                                 "key_idea_code": "1.4",
                                 "title": "Disaster occurrence can be explained by the relationship between hazards, vulnerability, resilience and disaster.",
+                                "shortened_title": "Hazards, vulnerability and resilience",
                                 "content": [
                                     "Definition of a natural hazard and a disaster, the importance of vulnerability and a community’s threshold for resilience, the hazard risk equation.",
                                     "The Pressure and Release model (PAR) and the complex inter-relationships between the hazard and its wider context.",
@@ -56,6 +60,7 @@
                             {
                                 "key_idea_code": "1.5",
                                 "title": "Tectonic hazard profiles are important to an understanding of contrasting hazard impacts, vulnerability and resilience.",
+                                "shortened_title": "Tectonic hazard profiles",
                                 "content": [
                                     "The magnitude and intensity of tectonic hazards is measured using different scales (Mercalli, Moment Magnitude Scale (MMS) and Volcanic Explosivity Index (VEI)).",
                                     "Comparing the characteristics of earthquakes, volcanoes and tsunamis (magnitude, speed of onset and areal extent, duration, frequency, spatial predictability) through hazard profiles.",
@@ -65,6 +70,7 @@
                             {
                                 "key_idea_code": "1.6",
                                 "title": "Development and governance are important in understanding disaster impact and vulnerability and resilience.",
+                                "shortened_title": "Development and governance",
                                 "content": [
                                     "Inequality of access to education, housing, healthcare and income opportunities can influence vulnerability and resilience.",
                                     "Governance (P: local and national government) and geographical factors (population density, isolation/accessibility, degree of urbanisation) influence vulnerability and a community’s resilience.",
@@ -80,6 +86,7 @@
                             {
                                 "key_idea_code": "1.7",
                                 "title": "Understanding the complex trends and patterns for tectonic disasters helps explain differential impacts.",
+                                "shortened_title": "Trends and patterns",
                                 "content": [
                                     "Tectonic disaster trends since 1960 (number of deaths, numbers affected, level of economic damage) in the context of overall disaster trends. (6); research into the accuracy and reliability of the data to interpret complex trends.",
                                     "Tectonic mega-disasters can have regional or even global significance in terms of economic and human impacts. (✓ 2004 Asian tsunami, 2010 Eyafjallajokull eruption in Iceland (global interdependence) and 2011 Japanese tsunami (energy policy))",
@@ -89,6 +96,7 @@
                             {
                                 "key_idea_code": "1.8",
                                 "title": "Theoretical frameworks can be used to understand the predication, impact and management of tectonic hazards.",
+                                "shortened_title": "Theoretical frameworks for management",
                                 "content": [
                                     "Prediction and forecasting (P: role of scientists) accuracy depend on the type and location of the tectonic hazard.",
                                     "The importance of different stages in the hazard management cycle (response, recovery, mitigation, preparedness). (P: role of emergency planners)",
@@ -98,6 +106,7 @@
                             {
                                 "key_idea_code": "1.9",
                                 "title": "Tectonic hazard impacts can be managed by a variety of mitigation and adaptation strategies, which vary in their effectiveness.",
+                                "shortened_title": "Mitigation and adaptation",
                                 "content": [
                                     "Strategies to modify the event include land-use zoning, hazard – resistant design and engineering defences as well as diversion of lava flows. (P: role of planners, engineers) (7)",
                                     "Strategies to modify vulnerability and resilience include hi-tech monitoring, prediction, education, community preparedness and adaptation. (F: models forecasting disaster impacts with and without modification)",
@@ -120,6 +129,7 @@
                             {
                                 "key_idea_code": "2A.1",
                                 "title": "The causes of longer and shorter climate change from the start of the Pleistocene, through the Holocene and into the Anthropocene.",
+                                "shortened_title": "Causes of climate change",
                                 "content": [
                                     "A chronology of multiple glacial and interglacial periods caused by climate change since the start of the Pleistocene.",
                                     "The factors leading to climate change in the Pleistocene, Holocene and Anthropocene: Milankovitch cycles, variations in solar output (1), variations in composition of atmospheric gases, and volcanic eruptions."
@@ -128,6 +138,7 @@
                             {
                                 "key_idea_code": "2A.2",
                                 "title": "Present and past Pleistocene distribution of ice cover.",
+                                "shortened_title": "Distribution of ice cover",
                                 "content": [
                                     "The definition and importance of the cryosphere and its role in global systems and classification of ice masses by scale and location (ice sheets, ice caps, cirque and valley glaciers, and ice fields) and polar and temperate environments.",
                                     "The present-day distribution of high latitude ice sheets and evidence for Pleistocene ice sheet extent.",
@@ -137,6 +148,7 @@
                             {
                                 "key_idea_code": "2A.3",
                                 "title": "Periglacial processes produce distinctive landscapes.",
+                                "shortened_title": "Periglacial processes",
                                 "content": [
                                     "Distribution of past and present periglacial landscapes which are underlain by continuous, discontinuous and sporadic areas of permafrost with a seasonally active layer.",
                                     "Periglacial processes include nivation, frost heave, freeze-thaw weathering and solifluction as well as high winds and meltwater erosion.",
@@ -152,6 +164,7 @@
                             {
                                 "key_idea_code": "2A.4",
                                 "title": "Mass balance is important in understanding glacial dynamics and the operation of glaciers as systems.",
+                                "shortened_title": "Glacial mass balance",
                                 "content": [
                                     "Glacial mass balance system and the relationship between accumulation and ablation in the maintenance of equilibrium. (3) The importance of positive and negative feedback (✓ Greenland Ice Sheet).",
                                     "The process of accumulation (direct snowfall, avalanches and wind deposition) and the process of ablation (melting, sublimation, calving, evaporation and avalanches).",
@@ -161,6 +174,7 @@
                             {
                                 "key_idea_code": "2A.5",
                                 "title": "Different processes explain glacial movement and variations in rates.",
+                                "shortened_title": "Glacial movement",
                                 "content": [
                                     "Polar and temperate glaciers have different rates of movement.",
                                     "There are different processes that are important in the movement of glaciers (basal slip, regelation creep, internal deformation).",
@@ -170,6 +184,7 @@
                             {
                                 "key_idea_code": "2A.6",
                                 "title": "The glacier landform system.",
+                                "shortened_title": "Glacier landform system",
                                 "content": [
                                     "Glaciers alter landscapes by a number of processes: details of erosion, entrainment, transport and deposition.",
                                     "Glacial landforms develop at macro-, meso- and micro-scales with distinctive morphologies in process environments, such as sub-glacial, marginal, proglacial and periglacial.",
@@ -185,6 +200,7 @@
                             {
                                 "key_idea_code": "2A.7",
                                 "title": "Glacial erosion creates distinctive landforms and contributes to glaciated landscapes.",
+                                "shortened_title": "Glacial erosion",
                                 "content": [
                                     "Glacial erosional processes (abrasion, quarrying, plucking, crushing and basal melting, combined with subaerial freeze thaw and mass movement).",
                                     "The processes leading to the formation of landforms associated with cirque and valley glaciers (cirques/corries (5), arêtes, pyramidal peaks, glacial troughs, truncated spurs/hanging valleys and ribbon lakes).",
@@ -194,6 +210,7 @@
                             {
                                 "key_idea_code": "2A.8",
                                 "title": "Glacial deposition creates distinctive landforms and contributes to glaciated landscapes.",
+                                "shortened_title": "Glacial deposition",
                                 "content": [
                                     "The formation of glacial (ice contact) depositional features (medial, lateral, recessional and terminal moraines and drumlins).",
                                     "The formation of lowland depositional features (till plains, lodgement and ablation till). (6)",
@@ -203,6 +220,7 @@
                             {
                                 "key_idea_code": "2A.9",
                                 "title": "Glacial meltwater plays a significant role in creating distinctive landforms and contributes to glaciated landscapes.",
+                                "shortened_title": "Glacial meltwater",
                                 "content": [
                                     "The processes of water movement within the glacial system (supraglacial, englacial and sub-glacial flows).",
                                     "Glacial and fluvioglacial deposits have different characteristics (stratification, sorting, imbrication and grading). (8)",
@@ -218,6 +236,7 @@
                             {
                                 "key_idea_code": "2A.10",
                                 "title": "Glacial and periglacial landscapes have intrinsic cultural, economic and environmental value.",
+                                "shortened_title": "Value of landscapes",
                                 "content": [
                                     "Relict and active glaciated landscapes have environmental and cultural value (polar scientific research, wilderness recreation, and spiritual/religious associations). (A: attitudes range from exploitation to preservation)",
                                     "Glaciated landscapes are important economically (farming, mining, hydroelectric power, tourism, forestry) to include a study of contrasting environments around the world.",
@@ -227,6 +246,7 @@
                             {
                                 "key_idea_code": "2A.11",
                                 "title": "There are threats facing fragile active and relict glaciated upland landscapes.",
+                                "shortened_title": "Threats to landscapes",
                                 "content": [
                                     "Glaciated landscapes face varying degrees of threat from both natural hazards (avalanches and glacial outburst floods) and human activities (leisure and tourism, reservoir construction, urbanisation) (✓ Alpine valleys).",
                                     "Human activity can degrade the landscape and fragile ecology of glaciated landscapes (soil erosion, trampling, landslides, deforestation). (A: direct actions by players reduce resilience)",
@@ -236,6 +256,7 @@
                             {
                                 "key_idea_code": "2A.12",
                                 "title": "Threats to glaciated landscapes can be managed using a spectrum of approaches.",
+                                "shortened_title": "Managing threats",
                                 "content": [
                                     "Different stakeholders (conservationists, local and regional government, global organisations, NGOs) are involved in managing the challenges posed by glaciated landscapes, using a spectrum of approaches from protection through to sustainable management and multiple economic use (✓ Yosemite Valley). (A: actions range from exploitation to preservation)",
                                     "Legislative frameworks are used to protect and conserve landscapes by conservation and management at a variety of scales.",

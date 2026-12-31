@@ -13,6 +13,8 @@ topics_to_revise = ["1.3", "1.8"]
 
 client = genai.Client(api_key="")
 
+# Turns PDF specification into structured JSON for revision question generation
+# ONLY RUN ONCE PER SUBJECT, PER EXAM BOARD. DO NOT RUN REPEATEDLY.
 def ingest_specification(exam_board, subject):
 
     # converting the pdf to text
@@ -50,6 +52,7 @@ def ingest_specification(exam_board, subject):
                                     {{
                                         "key_idea_code": "1.1",
                                         "title": "Example key idea title",
+                                        "shortened_title": "Shortened key idea title (a few words)",
                                         "content": [
                                             "First required knowledge point",
                                             "Second required knowledge point",
@@ -59,6 +62,7 @@ def ingest_specification(exam_board, subject):
                                     {{
                                         "key_idea_code": "1.2",
                                         "title": "Another key idea title",
+                                        "shortened_title": "Shortened key idea title (a few words)",
                                         "content": [
                                             "First required knowledge point",
                                             "Second required knowledge point"
@@ -111,7 +115,8 @@ def ingest_specification(exam_board, subject):
 
     specification.close()
     topics.close()
-    
+
+# Fetches details of the topics selected for revision from the structured JSON specification
 def fetch_topic_details(exam_board, subject, topic_list):
 
     filename = f"{exam_board}/{subject}/topics.json"
@@ -128,6 +133,23 @@ def fetch_topic_details(exam_board, subject, topic_list):
 
     return selected_topics
 
+# Retrieves all topics available for revision from the structured JSON specification
+def get_specification_topics(exam_board, subject):
+    filename = f"{exam_board}/{subject}/topics.json"
+    file = open(filename, "r", encoding="utf-8")
+    spec = json.load(file)
+    topics = {}
+
+    for area in spec.values():
+        for topic in area["topics"]:
+            for enquiry in topic["enquiry_questions"]:
+                for key_idea in enquiry["key_ideas"]:
+                    code = key_idea["key_idea_code"]
+                    title = key_idea["shortened_title"]
+                    topics[code] = title
+    return topics
+
+# Generates multiple-choice revision questions for the selected topics using the structured JSON specification
 def generate_questions(exam_board, subject, topics_to_generate):
 
     # Retrieve relevant specification content
@@ -135,6 +157,8 @@ def generate_questions(exam_board, subject, topics_to_generate):
 
     if topic_details is None:
         raise ValueError(f"Topics {topics_to_generate} not found in specification.")
+
+    number_of_questions = 5
 
     # Prompt LLM
     question_prompt = f"""
@@ -145,7 +169,7 @@ def generate_questions(exam_board, subject, topics_to_generate):
         Exam board: {exam_board}
         Topics: {topics_to_generate}
 
-        Generate 10 multiple-choice revision questions using the specification content provided below.
+        Generate {number_of_questions} multiple-choice revision questions using the specification content provided below.
 
         Requirements:
         1. Questions must be relevant to the selected topic.
@@ -167,6 +191,7 @@ def generate_questions(exam_board, subject, topics_to_generate):
                 ],
                 "answer": "Option A",
                 "explanation": "Explanation of the correct answer."
+                "key_idea_code": "Key Idea Code"
             }}
         ]
 
@@ -187,7 +212,7 @@ def generate_questions(exam_board, subject, topics_to_generate):
         raise ValueError("Gemini did not return a list.")
 
     for question in questions:
-        required_fields = ["question","options","answer","explanation"]
+        required_fields = ["question","options","answer","explanation", "key_idea_code"]
 
         for field in required_fields:
             if field not in question:
