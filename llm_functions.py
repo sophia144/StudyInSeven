@@ -3,10 +3,6 @@ from google.genai import types
 import json
 import pymupdf
 
-# stand-in list for topics to revise today 
-# list_structure = [Key Idea number, Key Idea number]
-topics_to_revise = ["1.3", "1.8"]
-
 # -----------------------------------------------------------------------------
 # Function to convert a PDF specification into a structured JSON file of topics
 # -----------------------------------------------------------------------------
