@@ -5,19 +5,6 @@ from google import genai
 from llm_functions import generate_questions
 
 # ---------------------------------
-# GEMINI API CONFIGURATION
-# ---------------------------------
-
-client = genai.Client()
-
-interaction = client.interactions.create(
-    model="gemini-4-hydrogen",
-    input="Explain how AI works in a few words",
-)
-
-print(interaction.output_text)
-
-# ---------------------------------
 # PAGE CONFIGURATION
 # ---------------------------------
 
@@ -526,44 +513,6 @@ subject_topics = {
 exam_boards = ["AQA", "Edexcel", "OCR"]
 
 # ---------------------------------
-# SAMPLE QUESTIONS
-# ---------------------------------
-
-questions = [
-    {
-        "question": (
-            "Which process involves rock fragments "
-            "being thrown against a cliff?"
-        ),
-        "options": [
-            "Abrasion",
-            "Attrition",
-            "Deposition"
-        ],
-        "answer": "Abrasion"
-    },
-    {
-        "question": "What is the main cause of coastal erosion?",
-        "options": [
-            "Wave action",
-            "Photosynthesis",
-            "Evaporation"
-        ],
-        "answer": "Wave action"
-    },
-    {
-        "question": "What is longshore drift?",
-        "options": [
-            "Movement of sediment along a coastline",
-            "Movement of tectonic plates",
-            "Formation of clouds"
-        ],
-        "answer": "Movement of sediment along a coastline"
-    }
-]
-
-
-# ---------------------------------
 # ICON NAVIGATION
 # ---------------------------------
 
@@ -600,12 +549,14 @@ if st.session_state.page == "home":
 
                 with st.spinner("Preparing your revision questions..."):
 
+                    client = genai.Client(api_key="")
                     questions = generate_questions(
                         subject="Geography",
                         exam_board="Edexcel",
                         topics_to_generate=["1.3", "1.8"]
                     )
 
+                st.session_state.questions = questions
                 st.session_state.page = "quiz"
                 st.session_state.question_number = 0
                 st.session_state.score = 0

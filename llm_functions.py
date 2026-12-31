@@ -3,8 +3,6 @@ from google.genai import types
 import json
 import pymupdf
 
-client = genai.Client(api_key="")
-
 # stand-in list for topics to revise today 
 # list_structure = [Key Idea number, Key Idea number]
 topics_to_revise = ["1.3", "1.8"]
@@ -13,6 +11,7 @@ topics_to_revise = ["1.3", "1.8"]
 # Function to convert a PDF specification into a structured JSON file of topics
 # -----------------------------------------------------------------------------
 
+client = genai.Client(api_key="")
 
 def ingest_specification(exam_board, subject):
 
@@ -113,7 +112,6 @@ def ingest_specification(exam_board, subject):
     specification.close()
     topics.close()
     
-
 def fetch_topic_details(exam_board, subject, topic_list):
 
     filename = f"{exam_board}/{subject}/topics.json"
@@ -129,7 +127,6 @@ def fetch_topic_details(exam_board, subject, topic_list):
                         selected_topics.append(key_idea)
 
     return selected_topics
-
 
 def generate_questions(exam_board, subject, topics_to_generate):
 
